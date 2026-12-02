@@ -825,7 +825,7 @@ namespace UnityEditor
                     motionVectorPassEnabled = material.GetFloat(Property.AddPrecomputedVelocity) != 0.0f;
                     CoreUtils.SetKeyword(material, ShaderKeywordStrings._ADD_PRECOMPUTED_VELOCITY, motionVectorPassEnabled);
                 }
-                else if (material.GetTag("AlwaysRenderMotionVectors", false, "false") != "true")
+                else if (!HasAlwaysRenderMotionVectorsTag(material.shader))
                 {
                     // This branch will execute for all ShaderGraphs which DO NOT have any of the following:
                     // *Automatic time based motion vectors
@@ -851,6 +851,21 @@ namespace UnityEditor
                 material.SetShaderPassEnabled(motionVectorPass, motionVectorPassEnabled);
                 MotionVectorPassEnabledChanged?.Invoke(material);
             }
+        }
+
+        static readonly ShaderTagId s_AlwaysRenderMotionVectorsTag = new ShaderTagId("AlwaysRenderMotionVectors");
+
+        // Reads the tag from the shader's subshaders directly. Material.GetTag only sees the subshader selected for the
+        // active pipeline, so it returns nothing when materials are validated before URP is set up (for example while the
+        // Editor starts), which disabled the MotionVectors pass and made the material files flip back and forth.
+        static bool HasAlwaysRenderMotionVectorsTag(Shader shader)
+        {
+            for (int i = 0; i < shader.subshaderCount; i++)
+            {
+                if (shader.FindSubshaderTagValue(i, s_AlwaysRenderMotionVectorsTag).name == "true")
+                    return true;
+            }
+            return false;
         }
 
 #if ENABLE_VR && ENABLE_XR_MODULE
