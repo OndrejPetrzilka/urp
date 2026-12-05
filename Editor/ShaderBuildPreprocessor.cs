@@ -1270,7 +1270,8 @@ namespace UnityEditor.Rendering.Universal
             if (usesScreenSpaceOcclusion)
             {
                 // Remove the SSAO's OFF variant if Global Settings allow it and every renderer uses it.
-                if (stripUnusedVariants && everyRendererHasSSAO && !hasRuntimeConfigurableSSAO)
+                // CHANGE: not for deferred, SSAO runs after the GBuffer pass, which needs the OFF variant (picked per pass by ShaderScriptableStripper)
+                if (stripUnusedVariants && everyRendererHasSSAO && !hasRuntimeConfigurableSSAO && !isAssetUsingDeferred && !isAssetUsingDeferredPlus)
                     spd.screenSpaceOcclusionPrefilteringMode = PrefilteringMode.SelectOnly;
                 // Otherwise we keep both
                 else
