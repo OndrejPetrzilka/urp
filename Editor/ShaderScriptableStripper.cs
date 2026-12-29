@@ -665,6 +665,10 @@ namespace UnityEditor.Rendering.Universal
 
         internal bool StripUnusedFeatures_ScreenSpaceOcclusion(ref IShaderScriptableStrippingData strippingData, ref ShaderStripTool<ShaderFeatures> stripTool)
         {
+            // CHANGE: SSAO is never applied before the GBuffer pass (deferred SSAO runs at BeforeRenderingDeferredLights or after opaques), keep only the OFF variant
+            if (strippingData.passName == kPassNameGBuffer)
+                return strippingData.IsKeywordEnabled(m_ScreenSpaceOcclusion);
+
             // Screen Space Occlusion
             if (strippingData.IsShaderFeatureEnabled(ShaderFeatures.ScreenSpaceOcclusionAfterOpaque))
             {
