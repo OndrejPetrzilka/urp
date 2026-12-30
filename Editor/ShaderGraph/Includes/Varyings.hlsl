@@ -1,3 +1,11 @@
+// Shaders which define PRECISE_POSITION have the same clip position in all passes, required by ZTest Equal after depth prepass.
+// The compiler applies precise to everything the position is calculated from, otherwise drivers can fuse multiply-adds differently in each pass.
+#ifdef PRECISE_POSITION
+    #define POSITION_KEYWORD precise
+#else
+    #define POSITION_KEYWORD
+#endif
+
 #if (SHADERPASS == SHADERPASS_SHADOWCASTER)
     // Shadow Casting Light geometric parameters. These variables are used when applying the shadow Normal Bias and are set by UnityEngine.Rendering.Universal.ShadowUtils.SetupShadowCasterConstantBuffer in com.unity.render-pipelines.universal/Runtime/ShadowUtils.cs
     // For Directional lights, _LightDirection is used when applying shadow Normal Bias.
@@ -208,7 +216,8 @@ Varyings BuildVaryings(Attributes input
     #elif (SHADERPASS == SHADERPASS_META)
         output.positionCS = UnityMetaVertexPosition(input.positionOS, input.uv1.xy, input.uv2.xy, unity_LightmapST, unity_DynamicLightmapST);
     #else
-        output.positionCS = TransformWorldToHClip(positionWS);
+        POSITION_KEYWORD float4 positionCS = TransformWorldToHClip(positionWS);
+        output.positionCS = positionCS;
     #endif
 
     #if defined(VARYINGS_NEED_TEXCOORD0) || defined(VARYINGS_DS_NEED_TEXCOORD0)
